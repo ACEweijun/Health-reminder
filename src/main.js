@@ -2307,7 +2307,7 @@ function blockLockInputEvent(event) {
 
 function isLockControlTarget(target) {
   return target instanceof Element &&
-    !!target.closest('.unlock-btn, .confirm-btn, #lockSnoozeBtn');
+    !!target.closest('.unlock-btn, .confirm-btn, #lockDirectUnlockBtn');
 }
 
 function confirmFinishedRestFromKeyboard() {
@@ -3287,25 +3287,11 @@ function renderFullUI() {
         </button>
         <div class="unlock-key-hint">${t('lockScreen.doubleKeyHint')}</div>
         `}
-        ${(() => {
-          if (isLockSlaveWindow) {
-            return '';
-          }
-          const count = (lockScreenState.task && snoozedStatus[lockScreenState.task.id]) ? snoozedStatus[lockScreenState.task.id].count : 0;
-          const isStrictRestricted = lockSnoozeRestricted;
-
-          if (count >= settings.maxSnoozeCount) {
-            return '<div style="color:rgba(255,255,255,0.5); font-size:0.8rem; margin-top:15px;">' + t('lockScreen.snoozeLimit') + '</div>';
-          } else if (isStrictRestricted) {
-            return '<div style="color:rgba(255,255,255,0.5); font-size:0.8rem; margin-top:15px;">' + t('lockScreen.strictDisabled') + '</div>';
-          } else {
-            return `
-            <button id="lockSnoozeBtn" style="margin-top:15px; background:rgba(255,255,255,0.2); border:none; padding:8px 16px; border-radius:20px; color:white; font-size:14px; cursor:pointer;">
-              💤 ${t('buttons.snooze', { minutes: lockScreenState.task ? (lockScreenState.task.snoozeMinutes || 5) : 5 })}
-            </button>
-            `;
-          }
-        })()}
+        ${lockStrictMode || isLockSlaveWindow ? '' : `
+        <button id="lockDirectUnlockBtn" class="lock-direct-unlock-btn">
+          🔓 ${t('buttons.unlockNow')}
+        </button>
+        `}
         `}
       </div>
     </div>
@@ -3909,12 +3895,9 @@ function bindEvents() {
     };
   }
 
-  const lockSnoozeBtn = document.getElementById('lockSnoozeBtn');
-  if (lockSnoozeBtn) {
-    lockSnoozeBtn.addEventListener('click', () => {
-      const minutes = lockScreenState.task ? (lockScreenState.task.snoozeMinutes || 5) : 5;
-      snoozeTask(minutes);
-    });
+  const lockDirectUnlockBtn = document.getElementById('lockDirectUnlockBtn');
+  if (lockDirectUnlockBtn) {
+    lockDirectUnlockBtn.addEventListener('click', () => endLockScreen());
   }
   
   document.getElementById('testSoundBtn').onclick = () => {

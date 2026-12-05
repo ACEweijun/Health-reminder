@@ -52,6 +52,7 @@ export default {
     resetAll: 'Reset All',
     gotIt: 'Got It',
     snooze: 'Snooze {minutes} min',
+    unlockNow: 'Unlock Now',
     addTask: 'Add Custom Reminder',
     checkUpdate: 'Check Update',
     updateNow: 'Update Now',

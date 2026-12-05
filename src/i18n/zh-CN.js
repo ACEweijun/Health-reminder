@@ -52,6 +52,7 @@ export default {
     resetAll: '全部重置',
     gotIt: '我知道了',
     snooze: '推迟 {minutes} 分钟',
+    unlockNow: '直接解锁',
     addTask: '添加自定义提醒',
     checkUpdate: '检查更新',
     updateNow: '立即更新',
