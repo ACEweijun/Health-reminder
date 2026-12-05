@@ -46,6 +46,7 @@ let settings = {
   pauseOnHighLoad: true,     // 高负载时暂停计时
   cpuLoadThreshold: 80,      // CPU 负载阈值（%）
   gpuLoadThreshold: 80,      // 显卡负载阈值（%）
+  doubleKeyUnlock: false,  // 连按同一按键两次解锁
   autoUnlock: true,    // 倒计时结束自动解锁
   snoozeMinutes: 5,    // 推迟时间（分钟）
   resetOnIdle: true,   // 空闲时重置所有任务
@@ -108,6 +109,8 @@ let lockScreenEnding = false;
 let unlockHoldStartedAt = 0;
 let unlockHoldProgressFrame = null;
 let unlockHoldPointerId = null;
+let lastDoubleKeyDownAt = 0;
+let lastDoubleKeyCode = '';
 
 let updateInfo = null;
 let isUpdating = false;
@@ -2260,6 +2263,27 @@ function updateLockScreenTimer() {
   }
 }
 
+function handleDoubleKeyUnlock(event) {
+  if (!settings.doubleKeyUnlock) return false;
+  if (!lockScreenState.active || isLockSlaveWindow || lockScreenEnding) return false;
+  if (lockScreenState.strictMode) return false;
+  if (event.repeat) return false;
+
+  const code = event.code || event.key || '';
+  if (!code) return false;
+
+  const now = Date.now();
+  if (lastDoubleKeyDownAt && code === lastDoubleKeyCode && now - lastDoubleKeyDownAt <= 500) {
+    lastDoubleKeyDownAt = 0;
+    lastDoubleKeyCode = '';
+    endLockScreen();
+    return true;
+  }
+  lastDoubleKeyDownAt = now;
+  lastDoubleKeyCode = code;
+  return true;
+}
+
 function isLockConfirmKey(event) {
   return event.code === 'Enter' ||
     event.code === 'NumpadEnter' ||
@@ -2298,6 +2322,8 @@ function handleLockKeyDown(event) {
   if (!lockScreenState.active) return;
 
   blockLockInputEvent(event);
+
+  if (handleDoubleKeyUnlock(event)) return;
 
   if (lockScreenState.waitingConfirm && isLockConfirmKey(event)) {
     confirmFinishedRestFromKeyboard();
@@ -2906,6 +2932,14 @@ function renderFullUI() {
 
         <div class="setting-row">
           <div class="setting-info">
+            <label>${t('settings.doubleKeyUnlock')}</label>
+            <span class="setting-desc">${t('settings.doubleKeyUnlockDesc')}</span>
+          </div>
+          <div class="toggle ${settings.doubleKeyUnlock ? 'active' : ''}" id="doubleKeyUnlockToggle"></div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
             <label>${t('settings.resetOnIdle')}</label>
             <span class="setting-desc">${t('settings.resetOnIdleDesc')}</span>
           </div>
@@ -3251,6 +3285,7 @@ function renderFullUI() {
             ${t('lockScreen.emergencyUnlock')}
           </div>
         </button>
+        <div class="unlock-key-hint">${t('lockScreen.doubleKeyHint')}</div>
         `}
         ${(() => {
           if (isLockSlaveWindow) {
@@ -3652,6 +3687,10 @@ function bindEvents() {
       } else if (el.id === 'autoUnlockToggle') {
         settings.autoUnlock = !settings.autoUnlock;
         el.classList.toggle('active', settings.autoUnlock);
+        saveSettings();
+      } else if (el.id === 'doubleKeyUnlockToggle') {
+        settings.doubleKeyUnlock = !settings.doubleKeyUnlock;
+        el.classList.toggle('active', settings.doubleKeyUnlock);
         saveSettings();
       } else if (el.id === 'resetOnIdleToggle') {
         settings.resetOnIdle = !settings.resetOnIdle;

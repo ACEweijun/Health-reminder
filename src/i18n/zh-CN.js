@@ -70,6 +70,7 @@ export default {
   // 锁屏
   lockScreen: {
     emergencyUnlock: '长按 3 秒紧急解锁',
+    doubleKeyHint: '或连按任意键两次解锁',
     restTime: '休息时间',
     restMessage: '让身体和眼睛休息一下吧~',
     timeUp: '休息时间到！',
@@ -94,6 +95,8 @@ export default {
     advanced: '高级设置',
     autoUnlock: '倒计时结束自动解锁',
     autoUnlockDesc: '休息结束后自动退出锁屏，无需手动确认',
+    doubleKeyUnlock: '连按两次按键解锁',
+    doubleKeyUnlockDesc: '锁屏时连按同一个键两次立即解除，长按按钮仍可用',
     resetOnIdle: '空闲时重置并暂停任务',
     resetOnIdleDesc: '当用户离开电脑（空闲）时自动重置计时并暂停',
     allowStrictSnooze: '严格模式允许推迟',

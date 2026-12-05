@@ -70,6 +70,7 @@ export default {
   // Lock screen
   lockScreen: {
     emergencyUnlock: 'Hold 3 sec to unlock',
+    doubleKeyHint: 'or press any key twice to unlock',
     restTime: 'Rest Time',
     restMessage: 'Take a break for your body and eyes~',
     timeUp: 'Rest time is up!',
@@ -94,6 +95,8 @@ export default {
     advanced: 'Advanced Settings',
     autoUnlock: 'Auto Unlock After Countdown',
     autoUnlockDesc: 'Automatically exit lock screen when rest ends, no confirmation needed',
+    doubleKeyUnlock: 'Double-key Unlock',
+    doubleKeyUnlockDesc: 'Press the same key twice quickly to exit lock screen; hold button stays available',
     resetOnIdle: 'Reset & Pause Tasks When Idle',
     resetOnIdleDesc: 'Automatically reset timers and pause when user is away from computer',
     allowStrictSnooze: 'Allow Snooze in Strict Mode',
