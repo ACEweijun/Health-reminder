@@ -2164,9 +2164,22 @@ fn start_timer_thread(app_handle: AppHandle) {
                     if let Some(busy_start) = state.busy_start {
                         let pause_duration = busy_start.elapsed();
                         for timer in state.tasks.values_mut() {
-                            timer.reset_time += pause_duration;
+                            // snoozed / daily 的 reset_time 是未来的目标时刻，不能当暂停起点补偿
+                            if timer.snoozed || is_daily_task(&timer.config) {
+                                continue;
+                            }
+                            // 空闲重置可能已在占用期间改过 reset_time，钳制避免推到 now 之后
+                            let compensated = timer
+                                .reset_time
+                                .checked_add(pause_duration)
+                                .unwrap_or(now)
+                                .min(now);
+                            timer.reset_time = compensated;
                             if let Some(ref mut disabled_at) = timer.disabled_at {
-                                *disabled_at += pause_duration;
+                                *disabled_at = disabled_at
+                                    .checked_add(pause_duration)
+                                    .unwrap_or(now)
+                                    .min(now);
                             } else {
                                 clear_timer_freeze(timer);
                             }
