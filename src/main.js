@@ -99,16 +99,11 @@ let lockScreenState = {
   task: null,
   strictMode: false,
   allowStrictSnooze: true,
-  unlockProgress: 0,
-  unlockTimer: null,
   waitingConfirm: false,
 };
 let lockInputGuardInstalled = false;
 let lockKeyboardConfirming = false;
 let lockScreenEnding = false;
-let unlockHoldStartedAt = 0;
-let unlockHoldProgressFrame = null;
-let unlockHoldPointerId = null;
 let lastDoubleKeyDownAt = 0;
 let lastDoubleKeyCode = '';
 
@@ -1636,8 +1631,6 @@ async function init() {
       task: task,
       strictMode: settings.strictMode,
       allowStrictSnooze: settings.allowStrictSnooze,
-      unlockProgress: 0,
-      unlockTimer: null,
       waitingConfirm: false,
     };
 
@@ -2099,8 +2092,6 @@ async function startLockScreen(task, mergedTasks = []) {
     strictMode: !!settings.lockScreenEnabled,
     allowStrictSnooze: true,
     mergedTaskIds: mergedIds,
-    unlockProgress: 0,
-    unlockTimer: null,
     waitingConfirm: false,
   };
   lockScreenEnding = false;
@@ -2192,7 +2183,6 @@ async function snoozeTask(minutes) {
 async function endLockScreen(snoozed = false) {
   if (!lockScreenState.active || lockScreenEnding) return;
   lockScreenEnding = true;
-  cancelUnlockPress();
   const restoreMainWindow = mainWindowVisibleBeforeLock;
   const restoreFloatingWindow = floatingWindowVisibleBeforeLock && settings.floatingWindowEnabled;
 
@@ -2307,7 +2297,7 @@ function blockLockInputEvent(event) {
 
 function isLockControlTarget(target) {
   return target instanceof Element &&
-    !!target.closest('.unlock-btn, .confirm-btn, #lockDirectUnlockBtn');
+    !!target.closest('.unlock-btn, .confirm-btn');
 }
 
 function confirmFinishedRestFromKeyboard() {
@@ -2362,107 +2352,6 @@ function installLockInputGuard() {
   window.addEventListener('mousedown', handleLockPointerInput, blockingOptions);
   window.addEventListener('click', handleLockPointerInput, blockingOptions);
   window.addEventListener('dblclick', handleLockPointerInput, blockingOptions);
-}
-
-function updateUnlockProgress() {
-  if (!lockScreenState.unlockTimer) return;
-
-  const progressBar = document.querySelector('.unlock-progress');
-  const elapsed = Date.now() - unlockHoldStartedAt;
-  lockScreenState.unlockProgress = Math.min(100, (elapsed / 3000) * 100);
-
-  if (progressBar) {
-    progressBar.style.width = `${lockScreenState.unlockProgress}%`;
-  }
-
-  if (lockScreenState.unlockProgress < 100) {
-    unlockHoldProgressFrame = requestAnimationFrame(updateUnlockProgress);
-  }
-}
-
-function finishUnlockPress() {
-  if (unlockHoldProgressFrame) {
-    cancelAnimationFrame(unlockHoldProgressFrame);
-    unlockHoldProgressFrame = null;
-  }
-
-  lockScreenState.unlockTimer = null;
-  lockScreenState.unlockProgress = 100;
-
-  const progressBar = document.querySelector('.unlock-progress');
-  if (progressBar) {
-    progressBar.style.width = '100%';
-  }
-
-  endLockScreen();
-}
-
-function startUnlockPress(event) {
-  if (lockScreenState.unlockTimer) return;
-  if (!lockScreenState.active || lockScreenState.waitingConfirm) return;
-
-  if (event) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (
-      event.currentTarget &&
-      typeof event.currentTarget.setPointerCapture === 'function' &&
-      typeof event.pointerId === 'number'
-    ) {
-      try {
-        event.currentTarget.setPointerCapture(event.pointerId);
-        unlockHoldPointerId = event.pointerId;
-      } catch (_) {
-        unlockHoldPointerId = null;
-      }
-    }
-  }
-  
-  lockScreenState.unlockProgress = 0;
-  unlockHoldStartedAt = Date.now();
-  const btn = document.querySelector('.unlock-btn');
-  const progressBar = document.querySelector('.unlock-progress');
-  
-  if (btn) btn.classList.add('pressing');
-  if (progressBar) progressBar.style.width = '0';
-  
-  lockScreenState.unlockTimer = setTimeout(finishUnlockPress, 3000);
-  unlockHoldProgressFrame = requestAnimationFrame(updateUnlockProgress);
-}
-
-function cancelUnlockPress(event) {
-  if (
-    event &&
-    event.currentTarget &&
-    unlockHoldPointerId !== null &&
-    typeof event.currentTarget.releasePointerCapture === 'function'
-  ) {
-    try {
-      event.currentTarget.releasePointerCapture(unlockHoldPointerId);
-    } catch (_) {
-      // Pointer capture may already have been released by the webview.
-    }
-  }
-  unlockHoldPointerId = null;
-
-  if (lockScreenState.unlockTimer) {
-    clearTimeout(lockScreenState.unlockTimer);
-    lockScreenState.unlockTimer = null;
-  }
-
-  if (unlockHoldProgressFrame) {
-    cancelAnimationFrame(unlockHoldProgressFrame);
-    unlockHoldProgressFrame = null;
-  }
-  
-  lockScreenState.unlockProgress = 0;
-  
-  const btn = document.querySelector('.unlock-btn');
-  const progressBar = document.querySelector('.unlock-progress');
-  
-  if (btn) btn.classList.remove('pressing');
-  if (progressBar) progressBar.style.width = '0';
 }
 
 function processNextTask() {
@@ -3279,18 +3168,12 @@ function renderFullUI() {
         ` : `
         ${lockStrictMode || isLockSlaveWindow ? '' : `
         <button class="unlock-btn" id="unlockBtn">
-          <div class="unlock-progress"></div>
           <div class="unlock-text">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>
-            ${t('lockScreen.emergencyUnlock')}
+            ${t('buttons.unlockNow')}
           </div>
         </button>
         <div class="unlock-key-hint">${t('lockScreen.doubleKeyHint')}</div>
-        `}
-        ${lockStrictMode || isLockSlaveWindow ? '' : `
-        <button id="lockDirectUnlockBtn" class="lock-direct-unlock-btn">
-          🔓 ${t('buttons.unlockNow')}
-        </button>
         `}
         `}
       </div>
@@ -3895,11 +3778,6 @@ function bindEvents() {
     };
   }
 
-  const lockDirectUnlockBtn = document.getElementById('lockDirectUnlockBtn');
-  if (lockDirectUnlockBtn) {
-    lockDirectUnlockBtn.addEventListener('click', () => endLockScreen());
-  }
-  
   document.getElementById('testSoundBtn').onclick = () => {
     if (settings.customSoundPath) {
       invoke('test_custom_sound', { filePath: settings.customSoundPath })
@@ -3943,17 +3821,7 @@ function bindEvents() {
 
   const unlockBtn = document.getElementById('unlockBtn');
   if (unlockBtn) {
-    if (window.PointerEvent) {
-      unlockBtn.addEventListener('pointerdown', startUnlockPress);
-      unlockBtn.addEventListener('pointerup', cancelUnlockPress);
-      unlockBtn.addEventListener('pointercancel', cancelUnlockPress);
-    } else {
-      unlockBtn.addEventListener('mousedown', startUnlockPress);
-      unlockBtn.addEventListener('mouseup', cancelUnlockPress);
-      unlockBtn.addEventListener('touchstart', startUnlockPress, { passive: false });
-      unlockBtn.addEventListener('touchend', cancelUnlockPress);
-      unlockBtn.addEventListener('touchcancel', cancelUnlockPress);
-    }
+    unlockBtn.addEventListener('click', () => endLockScreen());
   }
 
   const confirmBtn = document.getElementById('confirmBtn');

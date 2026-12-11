@@ -104,7 +104,7 @@ In today's fast-paced digital era, a healthy body is the cornerstone of high pro
 ### 1. It Actually Makes You Rest
 - **Full-screen rest reminders**: When a task is due, the rest screen covers the desktop even if the main window is minimized to the tray, pulling your attention away from work.
 - **Multi-monitor coverage**: Extended and mirrored displays show the rest screen together and remain on top so a second monitor cannot become an easy escape.
-- **Multiple unlock options**: Normal mode offers three ways out of the rest screen - the 3-second hold button, pressing the same key twice (enable in Advanced Settings), and a direct unlock button. Force Rest Mode hides all of them.
+- **Multiple unlock options**: Normal mode offers two ways out of the rest screen - a click-to-unlock button and pressing the same key twice (enable in Advanced Settings). Force Rest Mode hides both.
 - **Flexible rest completion**: Confirm manually when the countdown finishes, or enable automatic unlock to return to work without another click.
 - **Lock-screen input guard**: Keyboard input, mouse wheel events, and unrelated clicks are intercepted during the rest countdown to reduce accidental background interaction.
 - **Personalized rest screen**: Configure the rest duration for each task and use a local image as the synchronized lock-screen background across displays.
@@ -206,6 +206,9 @@ npm run tauri build
 
 > #### Scoop update command
 > scoop update health-reminder
+
+### v1.9.2-custom7 (2026-12-11) - ACEweijun fork
+- **Simplified lock-screen buttons**: The former 3-second hold control now unlocks with a **single click**, and the duplicate unlock button is removed. Double-press-same-key unlock is unchanged.
 
 ### v1.9.2-custom6 (2026-12-11) - ACEweijun fork
 - **Full-screen / high-load pause**: Freezes all countdowns while the foreground window is fullscreen or CPU/GPU load exceeds the configured threshold; switches and thresholds live in Advanced Settings.

@@ -897,17 +897,6 @@ body {
   transform: scale(0.98);
 }
 
-.unlock-btn .unlock-progress {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, rgba(255, 59, 48, 0.4), rgba(255, 59, 48, 0.6));
-  border-radius: 16px;
-  transition: width 0.1s linear;
-}
-
 .unlock-btn .unlock-text {
   position: relative;
   z-index: 1;
@@ -921,31 +910,12 @@ body {
   height: 16px;
 }
 
-.unlock-btn.pressing {
-  border-color: var(--danger);
-}
-
-.unlock-btn.pressing .unlock-text {
-  color: white;
-}
-
 .unlock-key-hint {
   margin-top: 14px;
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.45);
   user-select: none;
   -webkit-user-select: none;
-}
-
-.lock-direct-unlock-btn {
-  margin-top: 15px;
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  padding: 8px 16px;
-  border-radius: 20px;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
 }
 
 .setting-row .setting-info {
