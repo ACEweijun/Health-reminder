@@ -104,7 +104,7 @@ In today's fast-paced digital era, a healthy body is the cornerstone of high pro
 ### 1. It Actually Makes You Rest
 - **Full-screen rest reminders**: When a task is due, the rest screen covers the desktop even if the main window is minimized to the tray, pulling your attention away from work.
 - **Multi-monitor coverage**: Extended and mirrored displays show the rest screen together and remain on top so a second monitor cannot become an easy escape.
-- **Force Rest Mode**: Normal mode keeps the 3-second emergency unlock control. Force Rest Mode hides only that control while preserving reminder and snooze behavior.
+- **Multiple unlock options**: Normal mode offers three ways out of the rest screen - the 3-second hold button, pressing the same key twice (enable in Advanced Settings), and a direct unlock button. Force Rest Mode hides all of them.
 - **Flexible rest completion**: Confirm manually when the countdown finishes, or enable automatic unlock to return to work without another click.
 - **Lock-screen input guard**: Keyboard input, mouse wheel events, and unrelated clicks are intercepted during the rest countdown to reduce accidental background interaction.
 - **Personalized rest screen**: Configure the rest duration for each task and use a local image as the synchronized lock-screen background across displays.
@@ -206,6 +206,11 @@ npm run tauri build
 
 > #### Scoop update command
 > scoop update health-reminder
+
+### v1.9.2-custom6 (2026-12-11) - ACEweijun fork
+- **Full-screen / high-load pause**: Freezes all countdowns while the foreground window is fullscreen or CPU/GPU load exceeds the configured threshold; switches and thresholds live in Advanced Settings.
+- **Multiple lock-screen unlocks**: Adds double-press-same-key unlock (enable in Advanced Settings) and a direct unlock button that replaces the former "snooze 5 minutes" button. The original 3-second hold control remains.
+- **Countdown compensation fix**: Busy-state compensation is now clamped to the current time and skips snoozed/daily timers, preventing inflated countdowns and missed reminders when fullscreen pause overlaps with idle reset.
 
 ### v1.9.2 (2026-10-17)
 - **Update proxy** ([#30](https://github.com/kaima2022/Health-reminder/issues/30)): Added a persistent custom proxy setting for update checks and downloads, supporting HTTP, HTTPS, and SOCKS5, plus a proxy connectivity test.
